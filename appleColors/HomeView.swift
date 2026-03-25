@@ -6,38 +6,26 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack(alignment: .top) {
-                // Background gradient that reacts to selected color
+            ScrollView {
+                ColorGridView(viewModel: viewModel, detailColor: $detailColor)
+            }
+            .scrollIndicators(.hidden)
+            // Board + category filter pinned above the scroll view
+            .safeAreaInset(edge: .top, spacing: 0) {
+                pinnedHeader
+            }
+            // Reactive background gradient
+            .background(
                 LinearGradient(
-                    colors: [
-                        viewModel.boardColor.opacity(0.18),
-                        Color(.systemBackground)
-                    ],
+                    colors: [viewModel.boardColor.opacity(0.18), Color(.systemBackground)],
                     startPoint: .top,
                     endPoint: .center
                 )
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.6), value: viewModel.selectedColor?.id)
-
-                ScrollView {
-                    VStack(spacing: 0) {
-                        // Magic board
-                        MagicBoardView(selectedColor: viewModel.selectedColor)
-                            .padding(.top, 8)
-                            .padding(.bottom, 16)
-
-                        // Category filter chips
-                        categoryFilter
-                            .padding(.bottom, 12)
-
-                        // Color grid
-                        ColorGridView(viewModel: viewModel, detailColor: $detailColor)
-                    }
-                }
-                .scrollIndicators(.hidden)
-            }
+            )
             .navigationTitle("Apple Colors")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarItems }
             .searchable(
                 text: $viewModel.searchText,
@@ -50,6 +38,20 @@ struct HomeView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+    }
+
+    // MARK: - Pinned Header (board + category filter)
+
+    private var pinnedHeader: some View {
+        VStack(spacing: 0) {
+            MagicBoardView(selectedColor: viewModel.selectedColor)
+                .padding(.top, 8)
+                .padding(.bottom, 12)
+
+            categoryFilter
+                .padding(.bottom, 10)
+        }
+        .background(.bar)
     }
 
     // MARK: - Category Filter
